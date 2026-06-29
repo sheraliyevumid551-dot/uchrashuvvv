@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uchrashuv Restorani | Premium React & Tailwind Web App</title>
+    <meta name="description" content="Uchrashuv Restorani - Gulistondagi eng premium va shinam fast-food, mohito, desert va muzqaymoqlar maskani. Stol band qiling va bahramand bo'ling.">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: {
+                            DEFAULT: '#0a0a0c',
+                            subtle: '#121216',
+                            card: 'rgba(18, 18, 22, 0.7)',
+                            cardHover: 'rgba(26, 26, 32, 0.85)',
+                        },
+                        amberHighlight: {
+                            DEFAULT: '#ff9f1c',
+                            hover: '#e08b10',
+                        },
+                        goldHighlight: {
+                            DEFAULT: '#e0a96d',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif']
+                    },
+                    boxShadow: {
+                        glow: '0 0 20px rgba(255, 159, 28, 0.25)',
+                        glowStrong: '0 0 30px rgba(255, 159, 28, 0.45)',
+                        soft: '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- React and Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Custom scrollbar and backdrop filters */
+        .glass-blur {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        
+        body {
+            background-color: #0a0a0c;
+            color: #f4f4f9;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.light {
+            background-color: #f8f9fa;
+            color: #1f2937;
+        }
+        
+        /* Bouncing equalizer bars */
+        @keyframes bounceBar {
+            from { height: 4px; }
+            to { height: 20px; }
+        }
+        .animate-eq-1 { animation: bounceBar 0.8s infinite alternate 0.1s; }
+        .animate-eq-2 { animation: bounceBar 0.8s infinite alternate 0.4s; }
+        .animate-eq-3 { animation: bounceBar 0.8s infinite alternate 0.2s; }
+        .animate-eq-4 { animation: bounceBar 0.8s infinite alternate 0.5s; }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // 1. DATABASE WITH DETAILED INDIVIDUAL PREMIUM UNSPLASH IMAGES FOR ALL 19 ITEMS
+        const menuDatabase = [
+            // Fast Food Category
+            {
+                id: 'ff_1',
+                name: 'Uchrashuv Burger Premium',
+                category: 'fastfood',
+                price: 38000,
+                emoji: '🍔',
+                img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80',
+                desc: 'Mavsumiy eng yangi mol go\'shti, maxsus shirin sous, yangi tayyorlangan bulochka, pomidor, tuzlangan bodring va Chedder pishlog\'i.'
+            },
+            {
+                id: 'ff_2',
+                name: 'Lavash Klassik (Tovuqli)',
+                category: 'fastfood',
+                price: 32000,
+                emoji: '🌯',
+                img: 'https://images.unsplash.com/photo-1562059390-a761a084768e?auto=format&fit=crop&w=600&q=80',
+                desc: 'Yupqa lavash xamiri ichida shirali gril tovuq go\'shti, chipslar, pomidor va bodring bo\'laklari, mayonezli maxsus sous.'
+            },
+            {
+                id: 'ff_3',
+                name: 'Pitsa Pepperoni',
+                category: 'fastfood',
+                price: 75000,
+                emoji: '🍕',
+                img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80',
+                desc: 'Italyancha yupqa xamir, boyitilgan pomidor sousi, ko\'p miqdorda Mozzarella pishlog\'i va dudlangan Pepperoni kolbasasi.'
+            },
+            {
+                id: 'ff_4',
+                name: 'Hot-Dog Korolevskiy',
+                category: 'fastfood',
+                price: 24000,
+                emoji: '🌭',
+                img: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=600&q=80',
+                desc: 'Katta sosiska, yangi pishirilgan uzun bulochka, koreyscha sabzi, ketchup, mayonez va qarsilloq piyoz chiplari.'
+            },
+            {
+                id: 'ff_5',
+                name: 'Kartoshka Fri (Katta)',
+                category: 'fastfood',
+                price: 18000,
+                emoji: '🍟',
+                img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80',
+                desc: 'Oltinrang tusda pishirilgan qarsilloq va yumshoq kartoshka bo\'laklari, maxsus ziravorlar va pomidorli ketchup bilan.'
+            },
+            {
+                id: 'ff_6',
+                name: 'Klab Sendvich',
+                category: 'fastfood',
+                price: 34000,
+                emoji: '🥪',
+                img: 'https://images.unsplash.com/photo-1521305916504-4a1121188589?auto=format&fit=crop&w=600&q=80',
+                desc: 'Uch qavatli tost non, kurka go\'shti, pishloq, kurka go\'shtidan bekon, tuxum va salat barglari.'
+            },
+
+            // Mojito & Drinks
+            {
+                id: 'dr_1',
+                name: 'Mohito Klassik (L)',
+                category: 'mojito',
+                price: 20000,
+                emoji: '🍹',
+                img: 'https://images.unsplash.com/photo-1575444758702-4a6b9222336e?auto=format&fit=crop&w=600&q=80',
+                desc: 'Tetiklashtiruvchi laym sharbati, yalpiz barglari, shakar siropi, ko\'p miqdorda muz va gazlangan laym suvi.'
+            },
+            {
+                id: 'dr_2',
+                name: 'Mohito Qulupnayli (L)',
+                category: 'mojito',
+                price: 22000,
+                emoji: '🍓',
+                img: 'https://images.unsplash.com/photo-1497534446932-c925b458314e?auto=format&fit=crop&w=600&q=80',
+                desc: 'Yangi yalpiz, laym, qulupnay sharbati, qulupnayli premium sirop va shirin muz bo\'laklari.'
+            },
+            {
+                id: 'dr_3',
+                name: 'Mohito Moviy Okean (Blue Curacao)',
+                category: 'mojito',
+                price: 22000,
+                emoji: '🍹',
+                img: 'https://images.unsplash.com/photo-1547592165-e1d17fed6005?auto=format&fit=crop&w=600&q=80',
+                desc: 'Blue Curacao siropi, laym, yalpiz, shakar siropi va muzdek sprite bilan ajoyib kombinatsiya.'
+            },
+            {
+                id: 'dr_4',
+                name: 'Coca-Cola (0.5L)',
+                category: 'mojito',
+                price: 8000,
+                emoji: '🥤',
+                img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80',
+                desc: 'Klassik muzdek gazlangan ichimlik original ta\'mda.'
+            },
+            {
+                id: 'dr_5',
+                name: 'Fanta Orange (0.5L)',
+                category: 'mojito',
+                price: 8000,
+                emoji: '🥤',
+                img: 'https://images.unsplash.com/photo-1624515690978-7909bcd16aa8?auto=format&fit=crop&w=600&q=80',
+                desc: 'Muzdek tetiklantiruvchi apelsin ta\'mli gazlangan ichimlik.'
+            },
+
+            // Desserts
+            {
+                id: 'ds_1',
+                name: 'San Sebastian Cheesecake',
+                category: 'dessert',
+                price: 30000,
+                emoji: '🍰',
+                img: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=600&q=80',
+                desc: 'Yumshoq qaymoqli pishloqdan tayyorlangan, usti engil qovurilgan mashhur desert.'
+            },
+            {
+                id: 'ds_2',
+                name: 'Shokoladli Lava Cake (Fondant)',
+                category: 'dessert',
+                price: 28000,
+                emoji: '🧁',
+                img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80',
+                desc: 'Issiq shokoladli keks, ichidan suyuq shokolad oqib chiqadi. Yonida bir koptok vanilli muzqaymoq bilan birga beriladi.'
+            },
+            {
+                id: 'ds_3',
+                name: 'Asalli Medovik Krujka',
+                category: 'dessert',
+                price: 24000,
+                emoji: '🍰',
+                img: 'https://images.unsplash.com/photo-1603532648955-039310d9ed75?auto=format&fit=crop&w=600&q=80',
+                desc: 'Tabiiy tog\' asalidan tayyorlangan mayin xamir qavatlari, smetanali va quyultirilgan sutli kremlar bilan uyg\'unlikda.'
+            },
+            {
+                id: 'ds_4',
+                name: 'Belgiya Vafli Shokoladli',
+                category: 'dessert',
+                price: 26000,
+                emoji: '🧇',
+                img: 'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=600&q=80',
+                desc: 'Yumshoq Belgiya vaflisi, ustida Nutella shokoladi, banan bo\'laklari va qulupnay mevalari bilan bezatilgan.'
+            },
+
+            // Ice Creams
+            {
+                id: 'ic_1',
+                name: 'Vanilli Muzqaymoq Klassik',
+                category: 'icecream',
+                price: 15000,
+                emoji: '🍨',
+                img: 'https://images.unsplash.com/photo-1570197788417-0e82375c9371?auto=format&fit=crop&w=600&q=80',
+                desc: 'Tabiiy sut va qaymoqdan tayyorlangan klassik vanil ta\'mli muzqaymoq shariklari.'
+            },
+            {
+                id: 'ic_2',
+                name: 'Shokoladli Gelato Muzqaymoq',
+                category: 'icecream',
+                price: 16000,
+                emoji: '🍫',
+                img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80',
+                desc: 'Kakao kukunli shokolad bo\'lakchalari solingan o\'ta quyuq va mayin italyancha muzqaymoq.'
+            },
+            {
+                id: 'ic_3',
+                name: 'Mevali Assorti Muzqaymoq',
+                category: 'icecream',
+                price: 18000,
+                emoji: '🍦',
+                img: 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?auto=format&fit=crop&w=600&q=80',
+                desc: 'Qulupnay, kivi va banan ta\'midagi muzqaymoq shariklari to\'plami, ustidan mevali sirop qilingan.'
+            },
+            {
+                id: 'ic_4',
+                name: 'Uchrashuv Royal Shoxona Muzqaymoq',
+                category: 'icecream',
+                price: 25000,
+                emoji: '🍧',
+                img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80',
+                desc: 'Maxsus shisha idishda bir necha xil muzqaymoq, yong\'oqlar, shokolad qirindilari, va gofrli pechene bilan maxsus bezak.'
+            }
+        ];
+
+        // 2. MAIN APPLICATION COMPONENT
+        function App() {
+            const [activeTab, setActiveTab] = useState('home');
+            const [theme, setTheme] = useState('dark');
+            const [cart, setCart] = useState([]);
+            const [toast, setToast] = useState('');
+            const [activeDetailItem, setActiveDetailItem] = useState(null);
+            
+            // Audio elements state
+            const [audioPlaying, setAudioPlaying] = useState(false);
+            const audioRef = useRef(null);
+
+            // Fetch initial state
+            useEffect(() => {
+                const params = new URLSearchParams(window.location.search);
+                const queryTab = params.get('tab');
+                if (queryTab) setActiveTab(queryTab);
+
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                setTheme(savedTheme);
+                document.body.className = savedTheme;
+
+                const savedCart = localStorage.getItem('uchrashuv_cart');
+                if (savedCart) setCart(JSON.parse(savedCart));
+            }, []);
+
+            // Toast Trigger
+            const triggerToast = (msg) => {
+                setToast(msg);
+                setTimeout(() => setToast(''), 3000);
+            };
+
+            // Toggle theme
+            const handleThemeToggle = () => {
+                const newTheme = theme === 'dark' ? 'light' : 'dark';
+                setTheme(newTheme);
+                localStorage.setItem('theme', newTheme);
+                document.body.className = newTheme;
+                triggerToast(newTheme === 'dark' ? "Qorong'u rejim faollashdi 🌙" : "Yorug' rejim faollashdi ☀️");
+            };
+
+            // Save Cart updates
+            const updateCart = (newCart) => {
+                setCart(newCart);
+                localStorage.setItem('uchrashuv_cart', JSON.stringify(newCart));
+            };
+
+            // Add item
+            const handleAddToCart = (item) => {
+                const existing = cart.find(c => c.id === item.id);
+                let updated = [];
+                if (existing) {
+                    updated = cart.map(c => c.id === item.id ? { ...c, quantity: c.quantity + 1 } : c);
+                } else {
+                    updated = [...cart, { id: item.id, name: item.name, price: item.price, img: item.img, quantity: 1 }];
+                }
+                updateCart(updated);
+                triggerToast(`"${item.name}" savatga qo'shildi! 🛒`);
+            };
+
+            // Subscriptions
+            const changeQty = (id, change) => {
+                const updated = cart.map(c => {
+                    if (c.id === id) {
+                        const newQty = c.quantity + change;
+                        return newQty > 0 ? { ...c, quantity: newQty } : null;
+                    }
+                    return c;
+                }).filter(Boolean);
+                updateCart(updated);
+            };
+
+            const removeFromCart = (id) => {
+                const updated = cart.filter(c => c.id !== id);
+                updateCart(updated);
+                triggerToast("Mahsulot savatdan olib tashlandi");
+            };
+
+            // Music Controls
+            const toggleAudio = () => {
+                if (!audioRef.current) return;
+                if (audioPlaying) {
+                    audioRef.current.pause();
+                    setAudioPlaying(false);
+                    triggerToast("Musiqa to'xtatildi 🔇");
+                } else {
+                    audioRef.current.play().then(() => {
+                        setAudioPlaying(true);
+                        triggerToast("Musiqa chalinyapti 🎶");
+                    }).catch(err => {
+                        console.log("Audio blocked", err);
+                        setAudioPlaying(true); // Mock visuals anyway
+                    });
+                }
+            };
+
+            const formatPrice = (num) => num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+            return (
+                <div className={`min-h-screen flex flex-col font-sans transition-colors duration-300 ${theme === 'dark' ? 'bg-[#0a0a0c] text-slate-100' : 'bg-[#f8f9fa] text-slate-800'}`}>
+                    
+                    {/* Header */}
+                    <header className={`sticky top-0 z-50 transition-all duration-300 border-b ${theme === 'dark' ? 'bg-black/60 border-yellow-600/10' : 'bg-white/80 border-slate-200'} glass-blur`}>
+                        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                            <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('home')}>
+                                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-amber-500 to-yellow-600 flex items-center justify-center text-black font-serif font-bold text-xl">U</div>
+                                <span className="font-serif text-2xl font-bold tracking-wide bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">Uchrashuv</span>
+                            </div>
+                            
+                            {/* Nav menu for large/tablet */}
+                            <nav className="hidden md:flex items-center gap-8 font-medium">
+                                {['home', 'menu', 'about', 'contact'].map(tab => (
+                                    <button 
+                                        key={tab}
+                                        onClick={() => setActiveTab(tab)}
+                                        className={`capitalize tracking-wide hover:text-amber-500 transition-colors ${activeTab === tab ? 'text-amber-500 border-b-2 border-amber-500' : ''}`}
+                                    >
+                                        {tab === 'home' ? 'Bosh sahifa' : tab === 'menu' ? 'Menyu' : tab === 'about' ? 'Biz haqimizda' : 'Aloqa'}
+                                    </button>
+                                ))}
+                            </nav>
+
+                            <div className="flex items-center gap-4">
+                                <button onClick={handleThemeToggle} className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all ${theme === 'dark' ? 'border-yellow-600/20 bg-slate-900/50 text-amber-500 hover:border-amber-500' : 'border-slate-300 bg-slate-100 text-slate-700 hover:border-slate-800'}`}>
+                                    {theme === 'dark' ? '☀️' : '🌙'}
+                                </button>
+                                
+                                <button onClick={() => setActiveTab('cart')} className="relative w-10 h-10 rounded-full flex items-center justify-center border border-yellow-600/20 bg-slate-900/50 text-slate-300 hover:border-amber-500 transition-all">
+                                    🛒
+                                    {cart.length > 0 && (
+                                        <span className="absolute -top-1 -right-1 bg-amber-500 text-black text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-lg">{cart.reduce((s, c) => s + c.quantity, 0)}</span>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Main Content Pages dynamically loaded */}
+                    <main className="flex-grow">
+                        {activeTab === 'home' && <HomeTab handleAddToCart={handleAddToCart} setActiveTab={setActiveTab} formatPrice={formatPrice} />}
+                        {activeTab === 'menu' && <MenuTab handleAddToCart={handleAddToCart} formatPrice={formatPrice} setActiveDetailItem={setActiveDetailItem} />}
+                        {activeTab === 'about' && <AboutTab />}
+                        {activeTab === 'contact' && <ContactTab />}
+                        {activeTab === 'cart' && <CartTab cart={cart} changeQty={changeQty} removeFromCart={removeFromCart} formatPrice={formatPrice} updateCart={updateCart} />}
+                    </main>
+
+                    {/* Audio Player and Equalizer */}
+                    <div className={`fixed bottom-8 left-8 z-50 flex items-center gap-3 py-2.5 px-4 rounded-full border shadow-glow ${theme === 'dark' ? 'bg-[#121216]/90 border-yellow-600/20 text-white' : 'bg-white/90 border-slate-300 text-slate-800'} glass-blur transition-all duration-300 hover:-translate-y-1`}>
+                        <button 
+                            onClick={toggleAudio}
+                            className="w-9 h-9 rounded-full bg-amber-500 text-black flex items-center justify-center hover:scale-105 transition-all"
+                        >
+                            {audioPlaying ? '⏸️' : '▶️'}
+                        </button>
+                        <span className="text-xs font-medium tracking-wide">Uchrashuv Lounge</span>
+                        <div className="flex items-end gap-0.5 h-4 w-6">
+                            <span className={`w-0.5 bg-yellow-500 rounded-full ${audioPlaying ? 'animate-eq-1' : 'h-1'}`}></span>
+                            <span className={`w-0.5 bg-yellow-500 rounded-full ${audioPlaying ? 'animate-eq-2' : 'h-1'}`}></span>
+                            <span className={`w-0.5 bg-yellow-500 rounded-full ${audioPlaying ? 'animate-eq-3' : 'h-1'}`}></span>
+                            <span className={`w-0.5 bg-yellow-500 rounded-full ${audioPlaying ? 'animate-eq-4' : 'h-1'}`}></span>
+                        </div>
+                        <audio ref={audioRef} loop src="https://assets.mixkit.co/music/preview/mixkit-coffee-shop-ambience-908.mp3"></audio>
+                    </div>
+
+                    {/* Footer */}
+                    <footer className={`border-t py-12 ${theme === 'dark' ? 'bg-[#0f0f12] border-yellow-600/10' : 'bg-slate-100 border-slate-200'}`}>
+                        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+                            <div className="flex flex-col gap-3">
+                                <h3 className="font-serif text-2xl font-bold bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">Uchrashuv</h3>
+                                <p className="text-sm text-slate-400">Guliston shahrida eng shinam muhit va unutilmas shirin ta\'mlar to\'plangan maskan.</p>
+                            </div>
+                            <div>
+                                <h4 className="font-semibold text-lg mb-4 text-amber-500">Bo'limlar</h4>
+                                <ul className="flex flex-col gap-2.5 text-sm text-slate-400">
+                                    <li><button onClick={() => setActiveTab('home')}>Bosh sahifa</button></li>
+                                    <li><button onClick={() => setActiveTab('menu')}>Menyu</button></li>
+                                    <li><button onClick={() => setActiveTab('about')}>Biz haqimizda</button></li>
+                                    <li><button onClick={() => setActiveTab('contact')}>Aloqa</button></li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 className="font-semibold text-lg mb-4 text-amber-500">Ish vaqti</h4>
+                                <p className="text-sm text-slate-400">Dushanba - Yakshanba</p>
+                                <p className="text-xl font-bold text-yellow-500 mt-1">10:00 - 23:00</p>
+                            </div>
+                            <div>
+                                <h4 className="font-semibold text-lg mb-4 text-amber-500">Manzilimiz</h4>
+                                <p className="text-sm text-slate-400">Guliston sh., A. Navoiy ko'chasi, 15-uy</p>
+                                <p className="text-sm font-semibold text-slate-300 mt-2">Tel: +998 90 123 45 67</p>
+                            </div>
+                        </div>
+                        <div className="max-w-7xl mx-auto px-6 mt-8 pt-6 border-t border-slate-700/10 text-center text-xs text-slate-500">
+                            &copy; 2026 Uchrashuv Lounge. Barcha huquqlar himoyalangan. Loyihalandi: Guliston, Sirdaryo.
+                        </div>
+                    </footer>
+
+                    {/* Toast Alert */}
+                    {toast && (
+                        <div className="fixed bottom-8 right-8 z-50 bg-[#121216]/95 border-l-4 border-amber-500 text-slate-100 py-3.5 px-6 rounded-lg shadow-glow font-medium text-sm animate-bounce">
+                            {toast}
+                        </div>
+                    )}
+
+                    {/* Product Details Modal */}
+                    {activeDetailItem && (
+                        <div className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4 glass-blur">
+                            <div className="relative max-w-lg w-full bg-[#121216] border border-yellow-600/10 rounded-3xl p-6 shadow-glow">
+                                <button 
+                                    onClick={() => setActiveDetailItem(null)}
+                                    className="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl font-bold"
+                                >
+                                    &times;
+                                </button>
+                                <div className="h-48 w-full rounded-2xl overflow-hidden mb-5">
+                                    <img src={activeDetailItem.img} className="w-full height-full object-cover" alt={activeDetailItem.name} />
+                                </div>
+                                <h3 className="font-serif text-2xl font-bold mb-2">{activeDetailItem.name}</h3>
+                                <p className="text-amber-500 font-bold text-xl mb-4">{formatPrice(activeDetailItem.price)} UZS</p>
+                                <p className="text-slate-400 text-sm leading-relaxed mb-6">{activeDetailItem.desc}</p>
+                                <div className="flex gap-4">
+                                    <button 
+                                        onClick={() => { handleAddToCart(activeDetailItem); setActiveDetailItem(null); }}
+                                        className="flex-grow py-3 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-full shadow-glow hover:opacity-90"
+                                    >
+                                        Savatga qo'shish
+                                    </button>
+                                    <button 
+                                        onClick={() => setActiveDetailItem(null)}
+                                        className="py-3 px-6 border border-slate-600 text-slate-300 font-semibold rounded-full hover:border-white"
+                                    >
+                                        Yopish
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                </div>
+            );
+        }
+
+        // 3. HOME TAB COMPONENT
+        function HomeTab({ handleAddToCart, setActiveTab, formatPrice }) {
+            const [selectedTable, setSelectedTable] = useState(null);
+            const [quizStep, setQuizStep] = useState(1);
+            const [quizAnswers, setQuizAnswers] = useState({ step1: '', step2: '', step3: '' });
+            const [reviews, setReviews] = useState([
+                { name: 'Dilnoza Rustamova', text: 'Gulistondagi eng sevimli maskanimiz! Fast-food sifati ajoyib, ayniqsa burgerlari juda suvli va mazali. Mojitolar esa haqiqiy tetiklik beradi.', stars: 5 },
+                { name: 'Javohir Alimov', text: 'Oilamiz bilan tez-tez kelib turamiz. Bolalarimga marojnilari va shirinliklari juda yoqadi. Xizmat ko\'rsatish ham yuqori saviyada.', stars: 5 },
+                { name: 'Sardorbek Rahimov', text: 'Stol band qilish tizimi juda qulay ekan, telefon orqali kelishimizdan oldin stolimizni tanlab qo\'ydik. Joylashuvi Guliston markazida.', stars: 5 }
+            ]);
+
+            const [reviewName, setReviewName] = useState('');
+            const [reviewText, setReviewText] = useState('');
+            const [rating, setRating] = useState(5);
+
+            // Table bookings database
+            const tables = [
+                { id: 1, capacity: 2, status: 'available' },
+                { id: 2, capacity: 2, status: 'available' },
+                { id: 3, capacity: 4, status: 'booked' },
+                { id: 4, capacity: 4, status: 'available' },
+                { id: 5, capacity: 6, status: 'available' },
+                { id: 6, capacity: 8, status: 'available' },
+                { id: 7, capacity: 2, status: 'booked' },
+                { id: 8, capacity: 4, status: 'available' },
+                { id: 9, capacity: 4, status: 'available' },
+                { id: 10, capacity: 6, status: 'available' },
+                { id: 11, capacity: 2, status: 'available' },
+                { id: 12, capacity: 4, status: 'available' }
+            ];
+
+            const handleBookingSubmit = (e) => {
+                e.preventDefault();
+                if (!selectedTable) {
+                    alert("Iltimos, stol tanlang!");
+                    return;
+                }
+                const name = e.target.elements['booking-name'].value;
+                const phone = e.target.elements['booking-phone'].value;
+                const date = e.target.elements['booking-date'].value;
+                const time = e.target.elements['booking-time'].value;
+
+                alert(`Tabriklaymiz, ${name}! Stol T-${selectedTable} muvaffaqiyatli band qilindi.\nSana: ${date}, Vaqt: ${time}\nTez orada administratorimiz siz bilan bog'lanadi.`);
+                e.target.reset();
+                setSelectedTable(null);
+            };
+
+            const selectQuizOption = (step, val) => {
+                const nextAnswers = { ...quizAnswers, [`step${step}`]: val };
+                setQuizAnswers(nextAnswers);
+                setTimeout(() => {
+                    if (step < 3) {
+                        setQuizStep(step + 1);
+                    } else {
+                        setQuizStep('result');
+                    }
+                }, 300);
+            };
+
+            const resetQuiz = () => {
+                setQuizStep(1);
+                setQuizAnswers({ step1: '', step2: '', step3: '' });
+            };
+
+            const handleReviewSubmit = (e) => {
+                e.preventDefault();
+                const newReview = { name: reviewName, text: reviewText, stars: rating };
+                setReviews([newReview, ...reviews]);
+                setReviewName('');
+                setReviewText('');
+                setRating(5);
+                alert(`Tashakkur, ${reviewName}! Fikringiz muvaffaqiyatli chop etildi.`);
+            };
+
+            const getQuizSet = () => {
+                if (quizAnswers.step1 === 'fastfood') {
+                    return {
+                        name: "Double Burger & Fri Combo Set",
+                        price: 52000,
+                        desc: "Suvli premium burger va oltinrang fri kartoshkasi to'plami. To'yimli fast-food oshnolari uchun eng ideal tanlov!",
+                        img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80",
+                        items: [
+                            { id: 'quiz_ff1', name: 'Burger Combo', price: 38000, img: '🍔' },
+                            { id: 'quiz_ff2', name: 'Fri Katta', price: 14000, img: '🍟' }
+                        ]
+                    };
+                } else if (quizAnswers.step1 === 'drink') {
+                    return {
+                        name: "Strawberry Mojito Dual Combo",
+                        price: 40000,
+                        desc: "Muzdek tetiklantiruvchi qulupnayli va klassik mohitolar juftligi. Chanqoqni qondiruvchi set.",
+                        img: "https://images.unsplash.com/photo-1497534446932-c925b458314e?auto=format&fit=crop&w=600&q=80",
+                        items: [
+                            { id: 'quiz_dr1', name: 'Strawberry Mojito', price: 20000, img: '🍹' },
+                            { id: 'quiz_dr2', name: 'Klassik Mojito', price: 20000, img: '🍹' }
+                        ]
+                    };
+                } else {
+                    return {
+                        name: "San Sebastian Sweet Lounge Set",
+                        price: 55000,
+                        desc: "San Sebastian Burnt Cheesecake va shirin keks fondant. Eng shirin uchrashuvlar uchun.",
+                        img: "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=600&q=80",
+                        items: [
+                            { id: 'quiz_ds1', name: 'San Sebastian', price: 30000, img: '🍰' },
+                            { id: 'quiz_ds2', name: 'Lava Cake', price: 25000, img: '🧁' }
+                        ]
+                    };
+                }
+            };
+
+            const addQuizComboToCart = (combo) => {
+                combo.items.forEach(item => handleAddToCart(item));
+                alert("Combo to'plami savatga qo'shildi!");
+            };
+
+            return (
+                <div className="w-full">
+                    {/* Hero */}
+                    <section className="relative min-h-[85vh] flex items-center overflow-hidden py-16">
+                        <div className="absolute inset-0 bg-radial from-amber-500/10 via-transparent to-transparent -z-10"></div>
+                        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                            <div className="flex flex-col gap-6">
+                                <span className="text-amber-500 font-bold uppercase tracking-widest text-sm">Gulistonda Ilk Bor</span>
+                                <h1 className="font-serif text-5xl lg:text-6xl font-bold leading-tight">Shinam Maskan va <span className="text-amber-500">Unutilmas</span> Uchrashuvlar</h1>
+                                <p className="text-slate-400 leading-relaxed text-base lg:text-lg">
+                                    "Uchrashuv" restorani — bu shunchaki taomlanish joyi emas. Bu yerda siz eng mazali fast-foodlar, tetiklashtiruvchi mohitolar, shirin desertlar hamda muzqaymoqlardan bahramand bo'lasiz.
+                                </p>
+                                <div className="flex gap-4 mt-2">
+                                    <button onClick={() => setActiveTab('menu')} className="px-8 py-3.5 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-full shadow-glow hover:opacity-90 transition-all">Menyuni ko'rish</button>
+                                    <a href="#booking" className="px-8 py-3.5 border border-slate-600 font-semibold rounded-full hover:border-white transition-all text-center">Stol band qilish</a>
+                                </div>
+                            </div>
+                            <div className="relative flex justify-center">
+                                <div className="w-80 h-80 lg:w-96 lg:h-96 rounded-[30%_70%_70%_30%/_30%_30%_70%_70%] overflow-hidden border-2 border-amber-500 shadow-glowStrong animate-pulse">
+                                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" className="w-full h-full object-cover" alt="Hero Burger" />
+                                </div>
+                                <div className="absolute bottom-6 left-6 bg-slate-950/80 border border-yellow-600/10 rounded-2xl p-4 shadow-soft flex items-center gap-3 glass-blur">
+                                    <span className="text-2xl">⭐</span>
+                                    <div>
+                                        <h4 className="font-bold text-sm">4.9 Baho</h4>
+                                        <p className="text-xs text-slate-400">500+ mamnun mijozlar</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Specials */}
+                    <section className="py-20 border-t border-slate-800/10">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="text-center mb-16">
+                                <span className="text-amber-500 font-bold uppercase tracking-widest text-xs">Tavsiya Qilamiz</span>
+                                <h2 className="font-serif text-3xl lg:text-4xl font-bold mt-2">Bizning Saralangan Taomlarimiz</h2>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                {[
+                                    { id: 'ff_1', name: 'Uchrashuv Double Burger', price: 45000, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80', desc: 'Maxsus sous, qo\'shaloq mol go\'shti kotleti, erigan pishloq va yangi sabzavotlar.', tag: 'Xit Savdo' },
+                                    { id: 'dr_2', name: 'Qulupnayli Mohito (L)', price: 22000, img: 'https://images.unsplash.com/photo-1497534446932-c925b458314e?auto=format&fit=crop&w=600&q=80', desc: 'Yalpiz barglari, yangi limon sharbati, qulupnay siropi, muz bo\'laklari va gazlangan suv.', tag: 'Muzdek' },
+                                    { id: 'ds_1', name: 'San Sebastian Cheesecake', price: 30000, img: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=600&q=80', desc: 'Yumshoq qaymoqli pishloqdan tayyorlangan, usti engil qovurilgan mashhur desert.', tag: 'Premium' }
+                                ].map(spec => (
+                                    <div key={spec.id} className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-5 shadow-soft hover:-translate-y-2 hover:border-amber-500 transition-all flex flex-col justify-between glass-blur">
+                                        <div>
+                                            <div className="relative h-48 rounded-2xl overflow-hidden mb-4">
+                                                <span className="absolute top-3 right-3 bg-amber-500 text-black font-bold text-xs py-1 px-3 rounded-full">{spec.tag}</span>
+                                                <img src={spec.img} className="w-full h-full object-cover" alt={spec.name} />
+                                            </div>
+                                            <h3 className="font-serif text-xl font-bold mb-2">{spec.name}</h3>
+                                            <p className="text-amber-500 font-bold text-lg mb-3">{formatPrice(spec.price)} UZS</p>
+                                            <p className="text-sm text-slate-400 mb-6 line-clamp-2">{spec.desc}</p>
+                                        </div>
+                                        <button 
+                                            onClick={() => handleAddToCart(spec)}
+                                            className="w-full py-2.5 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-xl shadow-glow hover:opacity-90 transition-all"
+                                        >
+                                            Savatga qo'shish
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Table Booking */}
+                    <section id="booking" className="py-20 border-t border-slate-800/10">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="text-center mb-16">
+                                <span className="text-amber-500 font-bold uppercase tracking-widest text-xs">Stol Band Qilish</span>
+                                <h2 className="font-serif text-3xl lg:text-4xl font-bold mt-2">Biz bilan Uchrashuv Rejalashtiring</h2>
+                            </div>
+                            
+                            <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-8 shadow-soft max-w-4xl mx-auto glass-blur">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                                    <form onSubmit={handleBookingSubmit} className="flex flex-col gap-4">
+                                        <div className="flex flex-col gap-1.5">
+                                            <label className="text-sm font-medium">Ismingiz</label>
+                                            <input type="text" name="booking-name" className="py-2.5 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 text-white focus:border-amber-500 outline-none transition-all" placeholder="Ismingizni kiriting" required />
+                                        </div>
+                                        <div className="flex flex-col gap-1.5">
+                                            <label className="text-sm font-medium">Telefon raqamingiz</label>
+                                            <input type="tel" name="booking-phone" className="py-2.5 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 text-white focus:border-amber-500 outline-none transition-all" placeholder="+998" required />
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-sm font-medium">Sana</label>
+                                                <input type="date" name="booking-date" className="py-2.5 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 text-white focus:border-amber-500 outline-none transition-all" required />
+                                            </div>
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-sm font-medium">Vaqt</label>
+                                                <input type="time" name="booking-time" className="py-2.5 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 text-white focus:border-amber-500 outline-none transition-all" required />
+                                            </div>
+                                        </div>
+                                        <button type="submit" className="py-3 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-xl shadow-glow hover:opacity-90 transition-all mt-4">Stolni Band Etish</button>
+                                    </form>
+                                    
+                                    <div className="flex flex-col items-center">
+                                        <h3 className="font-serif text-lg font-bold mb-4">Stol tanlang (2D Reja):</h3>
+                                        <div className="grid grid-cols-4 gap-4 p-5 rounded-2xl bg-black/40 border border-yellow-600/10 max-w-sm w-full">
+                                            {tables.map(table => {
+                                                const isBooked = table.status === 'booked';
+                                                const isSelected = selectedTable === table.id;
+                                                return (
+                                                    <button 
+                                                        key={table.id}
+                                                        type="button"
+                                                        disabled={isBooked}
+                                                        onClick={() => setSelectedTable(isSelected ? null : table.id)}
+                                                        className={`h-12 rounded-xl flex flex-col justify-center items-center text-xs font-bold border transition-all ${
+                                                            isBooked ? 'bg-red-500/15 border-red-500/30 text-red-500/50 cursor-not-allowed' :
+                                                            isSelected ? 'bg-amber-500 text-black border-amber-500 shadow-glow' :
+                                                            'bg-slate-900 border-yellow-600/20 text-slate-300 hover:border-amber-500'
+                                                        }`}
+                                                    >
+                                                        <span>{table.capacity === 2 ? '☕' : table.capacity === 4 ? '🍽️' : '🍷'}</span>
+                                                        <span>T-{table.id}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                        <p className="text-xs text-slate-400 flex gap-4 mt-4">
+                                            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-slate-900 border border-yellow-600/20"></span> Bo'sh</span>
+                                            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-amber-500"></span> Tanlangan</span>
+                                            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-red-500/40"></span> Band</span>
+                                        </p>
+                                        <div className="mt-4 font-semibold text-amber-500">
+                                            {selectedTable ? `Tanlangan stol: T-${selectedTable}` : 'Stol tanlanmagan'}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Meal Quiz Helper */}
+                    <section className="py-20 border-t border-slate-800/10 bg-slate-900/20">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="text-center mb-16">
+                                <span className="text-amber-500 font-bold uppercase tracking-widest text-xs">Aqlli Yordamchi</span>
+                                <h2 className="font-serif text-3xl lg:text-4xl font-bold mt-2">Taom Tanlash Yordamchisi</h2>
+                            </div>
+                            
+                            <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-8 shadow-soft max-w-2xl mx-auto text-center glass-blur">
+                                {quizStep === 1 && (
+                                    <div>
+                                        <h3 className="font-serif text-xl font-bold mb-6">1-savol: Hozir aynan nima xohlaysiz?</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                                            <button onClick={() => selectQuizOption(1, 'fastfood')} className="p-6 rounded-2xl border border-yellow-600/10 bg-slate-950/40 hover:border-amber-500 transition-all">
+                                                <span className="text-4xl block mb-3">🍔</span>
+                                                <span className="font-semibold text-sm">To'yimli Fast-food</span>
+                                            </button>
+                                            <button onClick={() => selectQuizOption(1, 'drink')} className="p-6 rounded-2xl border border-yellow-600/10 bg-slate-950/40 hover:border-amber-500 transition-all">
+                                                <span className="text-4xl block mb-3">🍹</span>
+                                                <span className="font-semibold text-sm">Muzdek Ichimlik</span>
+                                            </button>
+                                            <button onClick={() => selectQuizOption(1, 'sweet')} className="p-6 rounded-2xl border border-yellow-600/10 bg-slate-950/40 hover:border-amber-500 transition-all">
+                                                <span className="text-4xl block mb-3">🍰</span>
+                                                <span className="font-semibold text-sm">Shirinlik / Desert</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                                
+                                {quizStep === 2 && (
+                                    <div>
+                                        <h3 className="font-serif text-xl font-bold mb-6">2-savol: Qanchalik ochsiz yoki qanday kayfiyatdasiz?</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                                            <button onClick={() => selectQuizOption(2, 'hungry')} className="p-6 rounded-2xl border border-yellow-600/10 bg-slate-950/40 hover:border-amber-500 transition-all">
+                                                <span className="text-4xl block mb-3">😋</span>
+                                                <span className="font-semibold text-sm">Juda ochman!</span>
+                                            </button>
+                                            <button onClick={() => selectQuizOption(2, 'light')} className="p-6 rounded-2xl border border-yellow-600/10 bg-slate-950/40 hover:border-amber-500 transition-all">
+                                                <span className="text-4xl block mb-3">🥗</span>
+                                                <span className="font-semibold text-sm">Yengil tamaddi</span>
+                                            </button>
+                                            <button onClick={() => selectQuizOption(2, 'chill')} className="p-6 rounded-2xl border border-yellow-600/10 bg-slate-950/40 hover:border-amber-500 transition-all">
+                                                <span className="text-4xl block mb-3">❄️</span>
+                                                <span className="font-semibold text-sm">Chanqadim / Chill</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                                
+                                {quizStep === 3 && (
+                                    <div>
+                                        <h3 className="font-serif text-xl font-bold mb-6">3-savol: Kim bilan uchrashuvdasiz?</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                                            <button onClick={() => selectQuizOption(3, 'couple')} className="p-6 rounded-2xl border border-yellow-600/10 bg-slate-950/40 hover:border-amber-500 transition-all">
+                                                <span className="text-4xl block mb-3">❤️</span>
+                                                <span className="font-semibold text-sm">Sevimli insonim</span>
+                                            </button>
+                                            <button onClick={() => selectQuizOption(3, 'friends')} className="p-6 rounded-2xl border border-yellow-600/10 bg-slate-950/40 hover:border-amber-500 transition-all">
+                                                <span className="text-4xl block mb-3">👥</span>
+                                                <span className="font-semibold text-sm">Do'stlarim bilan</span>
+                                            </button>
+                                            <button onClick={() => selectQuizOption(3, 'solo')} className="p-6 rounded-2xl border border-yellow-600/10 bg-slate-950/40 hover:border-amber-500 transition-all">
+                                                <span className="text-4xl block mb-3">👤</span>
+                                                <span className="font-semibold text-sm">Yolg'iz o'zim</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {quizStep === 'result' && (
+                                    <div>
+                                        <h3 className="font-serif text-2xl font-bold text-amber-500 mb-2">Sizga mos keladigan tavsiya:</h3>
+                                        <p className="text-xs text-slate-400 mb-6">Javoblaringiz asosida yaratilgan maxsus to'plam:</p>
+                                        
+                                        {(() => {
+                                            const combo = getQuizSet();
+                                            return (
+                                                <div className="flex flex-col sm:flex-row gap-6 items-center bg-black/45 border border-yellow-600/10 p-5 rounded-2xl text-left">
+                                                    <div className="w-32 h-32 rounded-xl overflow-hidden flex-shrink-0">
+                                                        <img src={combo.img} className="w-full h-full object-cover" alt={combo.name} />
+                                                    </div>
+                                                    <div className="flex-grow">
+                                                        <h4 className="font-serif text-lg font-bold mb-1">{combo.name}</h4>
+                                                        <p className="text-amber-500 font-bold mb-2">{formatPrice(combo.price)} UZS</p>
+                                                        <p className="text-xs text-slate-400 leading-relaxed mb-4">{combo.desc}</p>
+                                                        <button 
+                                                            onClick={() => addQuizComboToCart(combo)}
+                                                            className="py-2 px-6 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-xl text-xs shadow-glow hover:opacity-90 transition-all"
+                                                        >
+                                                            To'plamni savatga qo'shish
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })()}
+                                        
+                                        <button onClick={resetQuiz} className="mt-6 text-sm text-slate-400 hover:text-amber-500 font-medium">Qaytadan boshlash</button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Testimonials */}
+                    <section className="py-20">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="text-center mb-16">
+                                <span className="text-amber-500 font-bold uppercase tracking-widest text-xs">Mijozlar Fikrlari</span>
+                               <h2 class="font-serif text-3xl lg:text-4xl font-bold mt-2">Mijozlarimiz Bahosi Nima?</h2>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                {reviews.map((rev, i) => (
+                                    <div key={i} className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-6 shadow-soft text-center flex flex-col justify-between glass-blur animate-fade">
+                                        <span className="text-amber-500 text-4xl leading-none">“</span>
+                                        <p className="text-sm text-slate-350 italic leading-relaxed my-4">"{rev.text}"</p>
+                                        <div>
+                                            <h4 className="font-bold text-sm">{rev.name}</h4>
+                                            <p className="text-amber-500 text-xs mt-1">{'★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars)}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            
+                            {/* Write review */}
+                            <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-6 shadow-soft max-w-lg mx-auto mt-12 glass-blur">
+                                <h3 className="font-serif text-lg font-bold text-center mb-4">Munosabatingizni qoldiring</h3>
+                                <form onSubmit={handleReviewSubmit} className="flex flex-col gap-4">
+                                    <div className="flex gap-2 justify-center">
+                                        {[1,2,3,4,5].map(star => (
+                                            <button 
+                                                key={star}
+                                                type="button" 
+                                                onClick={() => setRating(star)} 
+                                                className={`text-2xl ${star <= rating ? 'text-amber-500' : 'text-slate-500'}`}
+                                            >
+                                                ★
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <input 
+                                        type="text" 
+                                        value={reviewName}
+                                        onChange={(e) => setReviewName(e.target.value)}
+                                        className="py-2 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 text-white focus:border-amber-500 outline-none text-sm"
+                                        placeholder="Ismingiz" 
+                                        required 
+                                    />
+                                    <textarea 
+                                        value={reviewText}
+                                        onChange={(e) => setReviewText(e.target.value)}
+                                        className="py-2 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 text-white focus:border-amber-500 outline-none text-sm resize-none"
+                                        rows="2"
+                                        placeholder="Taassurotlaringiz..." 
+                                        required 
+                                    />
+                                    <button type="submit" className="py-2.5 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-xl text-xs hover:opacity-90">Fikrni yuborish</button>
+                                </form>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        }
+
+        // 4. MENU TAB COMPONENT
+        function MenuTab({ handleAddToCart, formatPrice, setActiveDetailItem }) {
+            const [filter, setFilter] = useState('all');
+            const [search, setSearch] = useState('');
+
+            const filteredItems = menuDatabase.filter(item => {
+                const matchesFilter = filter === 'all' || item.category === filter;
+                const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase()) ||
+                                      item.desc.toLowerCase().includes(search.toLowerCase());
+                return matchesFilter && matchesSearch;
+            });
+
+            return (
+                <div className="max-w-7xl mx-auto px-6 py-16">
+                    <div className="text-center mb-12">
+                        <h1 className="font-serif text-4xl font-bold mb-3">Bizning Menyu</h1>
+                        <p className="text-slate-400 text-sm max-w-lg mx-auto">Gulistondagi eng mazali fast-foodlar, mohitolar, pishiriq va muzqaymoqlar dunyosiga xush kelibsiz.</p>
+                    </div>
+
+                    {/* Search and Filters */}
+                    <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-6 shadow-soft flex flex-col md:flex-row justify-between items-center gap-6 mb-12 glass-blur">
+                        <div className="relative w-full md:max-w-md">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+                            <input 
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="w-full py-2.5 pl-11 pr-4 rounded-full bg-slate-950/70 border border-yellow-600/20 focus:border-amber-500 text-white outline-none text-sm"
+                                placeholder="Taom yoki ichimlik qidirish..."
+                            />
+                        </div>
+                        
+                        <div className="flex flex-wrap gap-2">
+                            {[
+                                { id: 'all', title: 'Barchasi' },
+                                { id: 'fastfood', title: 'Fast Food' },
+                                { id: 'mojito', title: 'Mohito & Cola' },
+                                { id: 'dessert', title: 'Shirinliklar' },
+                                { id: 'icecream', title: 'Muzqaymoqlar' }
+                            ].map(cat => (
+                                <button 
+                                    key={cat.id}
+                                    onClick={() => setFilter(cat.id)}
+                                    className={`py-2 px-5 rounded-full text-xs font-semibold border transition-all ${filter === cat.id ? 'bg-amber-500 text-black border-amber-500' : 'bg-slate-900 border-yellow-600/20 text-slate-300 hover:border-amber-500'}`}
+                                >
+                                    {cat.title}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Menu Items Grid */}
+                    {filteredItems.length === 0 ? (
+                        <div className="text-center py-20">
+                            <span className="text-5xl block mb-4">🍽️</span>
+                            <h3 className="font-serif text-xl font-bold mb-1">Hech narsa topilmadi</h3>
+                            <p className="text-sm text-slate-400">Qidiruv so'zini yoki saralash toifasini o'zgartirib ko'ring.</p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                            {filteredItems.map(item => (
+                                <div 
+                                    key={item.id} 
+                                    onClick={() => setActiveDetailItem(item)}
+                                    className="bg-slate-900/40 border border-yellow-600/10 rounded-2xl p-4 shadow-soft hover:-translate-y-1.5 hover:border-amber-500 transition-all flex flex-col justify-between cursor-pointer glass-blur"
+                                >
+                                    <div>
+                                        <div className="h-40 rounded-xl overflow-hidden mb-4 bg-slate-950 flex items-center justify-center">
+                                            <img src={item.img} className="w-full h-full object-cover" alt={item.name} />
+                                        </div>
+                                        <h3 className="font-serif text-lg font-bold mb-1 leading-snug line-clamp-1">{item.name}</h3>
+                                        <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-4">{item.desc}</p>
+                                    </div>
+                                    <div className="flex justify-between items-center mt-2" onClick={(e) => e.stopPropagation()}>
+                                        <span className="text-amber-500 font-bold text-sm">{formatPrice(item.price)} UZS</span>
+                                        <button 
+                                            onClick={() => handleAddToCart(item)}
+                                            className="w-8 h-8 rounded-full bg-amber-500 text-black font-bold flex items-center justify-center shadow-glow hover:opacity-90"
+                                        >
+                                            +
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // 5. ABOUT TAB COMPONENT
+        function AboutTab() {
+            return (
+                <div className="max-w-7xl mx-auto px-6 py-16">
+                    <div className="text-center mb-16">
+                        <h1 className="font-serif text-4xl font-bold mb-3">Biz haqimizda</h1>
+                        <p className="text-slate-400 text-sm max-w-lg mx-auto">"Uchrashuv" shunchaki taomlanish joyi emas. Bu yoqimli suhbatlar zaminidir.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-20">
+                        <div className="bg-slate-900/40 border border-yellow-600/10 p-8 rounded-3xl shadow-soft text-center glass-blur">
+                            <span className="text-7xl block mb-4 animate-bounce">✨</span>
+                            <h3 className="font-serif text-2xl font-bold mb-2">Guliston Markazida</h3>
+                            <p className="text-slate-400 text-sm">Biz 2024-yildan buyon shahrimiz ahlini eng shirin damlar bilan siylab kelmoqdamiz.</p>
+                        </div>
+                        
+                        <div className="flex flex-col gap-6">
+                            <h2 className="font-serif text-3xl font-bold leading-snug">Qadriyat va Sifat — Muvaffaqiyatimiz Asosi</h2>
+                            <p className="text-slate-400 leading-relaxed text-sm">
+                                "Uchrashuv" restorani Guliston shahrida shinam muhit va do'stona muloqot uchun mo'ljallangan lounge maskandir. Bizning barcha fast-food mahsulotlarimiz eng sara halol masalliqlardan tayyorlanadi, sabzavotlar har kuni yangi uzilgan holda olib kelinadi.
+                            </p>
+                            <p className="text-slate-400 leading-relaxed text-sm">
+                                Bizning oshpazlarimiz har bir buyurtmani siz uchun chin dildan mehr bilan hozirlashadi. Mashhur klassik hamda mevali mohitolarimiz esa jazirama kunlarda eng yaxshi yordamchingizdir!
+                            </p>
+                            <div className="grid grid-cols-2 gap-6 mt-4">
+                                <div className="flex gap-3">
+                                    <span className="text-2xl">🥗</span>
+                                    <div>
+                                        <h4 className="font-semibold text-sm">Tabiiy Sifat</h4>
+                                        <p className="text-xs text-slate-400 mt-0.5">Konservantlarsiz toza oziq-ovqat mahsulotlari.</p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-3">
+                                    <span className="text-2xl">⚡</span>
+                                    <div>
+                                        <h4 className="font-semibold text-sm">Tezkor Xizmat</h4>
+                                        <p className="text-xs text-slate-400 mt-0.5">Buyurtmalar 15-20 daqiqada tayyor bo'ladi.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Team */}
+                    <div className="text-center mb-12">
+                        <span className="text-amber-500 font-bold uppercase tracking-widest text-xs">Ustalarimiz</span>
+                        <h2 className="font-serif text-3xl font-bold mt-2">Professional Jamoamiz</h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                        {[
+                            { name: 'Mahmud Aliyev', role: 'Bosh Oshpaz (Chef)', desc: 'Fast-food va pitsalar bo\'yicha 8 yillik xalqaro tajriba egasi.', icon: '👨‍🍳' },
+                            { name: 'Sarvar Karimov', role: 'Bosh Barmen', desc: 'Bizning muzdek sharbatlar, kokteyl va mohitolar muallifi.', icon: '🤵' },
+                            { name: 'Asila Umarova', role: 'Konditer', desc: 'San Sebastian va mevali muzqaymoqlar shohinasi.', icon: '👩‍🍳' }
+                        ].map((member, i) => (
+                            <div key={i} className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-6 text-center shadow-soft glass-blur">
+                                <div className="w-20 h-20 rounded-full border border-yellow-600/20 bg-slate-950/60 flex items-center justify-center text-4xl mx-auto mb-4">{member.icon}</div>
+                                <h3 className="font-serif text-lg font-bold">{member.name}</h3>
+                                <p className="text-amber-500 text-xs font-semibold my-1">{member.role}</p>
+                                <p className="text-xs text-slate-400 leading-relaxed mt-2">{member.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // 6. CONTACT TAB COMPONENT
+        function ContactTab() {
+            const handleMessageSubmit = (e) => {
+                e.preventDefault();
+                const name = e.target.elements['contact-name'].value;
+                alert(`Xabaringiz uchun rahmat, ${name}! Taklifingiz qabul qilindi.`);
+                e.target.reset();
+            };
+
+            return (
+                <div className="max-w-7xl mx-auto px-6 py-16">
+                    <div className="text-center mb-16">
+                        <h1 className="font-serif text-4xl font-bold mb-3">Biz bilan Bog'laning</h1>
+                        <p className="text-slate-400 text-sm max-w-lg mx-auto">Taklif yoki savollaringiz bo'lsa, xabar qoldiring. Siz bilan bog'lanishdan mamnunmiz.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start mb-16">
+                        {/* Message form */}
+                        <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-6 shadow-soft glass-blur">
+                            <h3 className="font-serif text-xl font-bold mb-6">Xabar yuboring</h3>
+                            <form onSubmit={handleMessageSubmit} className="flex flex-col gap-4">
+                                <div className="flex flex-col gap-1.5">
+                                    <label className="text-sm font-medium">Ismingiz</label>
+                                    <input type="text" name="contact-name" className="py-2.5 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 focus:border-amber-500 text-white outline-none text-sm" placeholder="Ismingizni kiriting" required />
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                    <label className="text-sm font-medium">Telefon yoki Email</label>
+                                    <input type="text" name="contact-channel" className="py-2.5 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 focus:border-amber-500 text-white outline-none text-sm" placeholder="Muloqot manzili" required />
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                    <label className="text-sm font-medium">Mavzu</label>
+                                    <input type="text" name="contact-subject" className="py-2.5 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 focus:border-amber-500 text-white outline-none text-sm" placeholder="Xabar mavzusi" required />
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                    <label className="text-sm font-medium">Xabaringiz</label>
+                                    <textarea name="contact-body" className="py-2.5 px-4 rounded-xl bg-slate-950/70 border border-yellow-600/20 focus:border-amber-500 text-white outline-none text-sm resize-none" rows="4" placeholder="Murojaat matni..." required></textarea>
+                                </div>
+                                <button type="submit" className="py-3 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-xl shadow-glow hover:opacity-90 transition-all mt-2">Yuborish</button>
+                            </form>
+                        </div>
+
+                        {/* Contacts Info */}
+                        <div className="flex flex-col gap-6">
+                            <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-6 shadow-soft flex items-center gap-5 glass-blur">
+                                <span className="text-4xl">📞</span>
+                                <div>
+                                    <h4 className="font-serif font-bold text-lg">Telefon raqamlarimiz</h4>
+                                    <p className="text-amber-500 font-semibold mt-1">+998 (90) 123-45-67</p>
+                                    <p className="text-xs text-slate-400">+998 (99) 765-43-21</p>
+                                </div>
+                            </div>
+                            
+                            <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-6 shadow-soft flex items-center gap-5 glass-blur">
+                                <span className="text-4xl">📍</span>
+                                <div>
+                                    <h4 className="font-serif font-bold text-lg">Manzilimiz</h4>
+                                    <p className="text-slate-200 mt-1">Guliston sh., A. Navoiy ko'chasi, 15-uy</p>
+                                    <p className="text-xs text-slate-400">Mo'ljal: Markaziy Park yonida</p>
+                                </div>
+                            </div>
+
+                            <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-6 shadow-soft flex items-center gap-5 glass-blur">
+                                <span className="text-4xl">✉️</span>
+                                <div>
+                                    <h4 className="font-serif font-bold text-lg">Elektron pochta</h4>
+                                    <p className="text-amber-500 font-semibold mt-1">info@uchrashuv.uz</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Vector Map */}
+                    <div className="relative h-80 rounded-3xl border border-yellow-600/10 overflow-hidden flex items-center justify-center bg-slate-950/40 shadow-soft">
+                        <div className="absolute inset-0 bg-radial from-transparent to-[#0a0a0c] pointer-events-none z-10"></div>
+                        <div className="z-20 text-center flex flex-col items-center gap-3">
+                            <span className="text-5xl animate-bounce">📍</span>
+                            <div className="bg-slate-950/90 border border-yellow-600/20 px-6 py-2.5 rounded-full font-bold shadow-glow text-sm">Uchrashuv Lounge Restorani</div>
+                        </div>
+                        <div className="absolute inset-0 opacity-15" style={{ backgroundImage: 'radial-gradient(rgba(255, 159, 28, 0.3) 2px, transparent 0)', backgroundSize: '30px 30px' }}></div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 7. CART TAB COMPONENT
+        function CartTab({ cart, changeQty, removeFromCart, formatPrice, updateCart }) {
+            const [orderMethod, setOrderMethod] = useState('delivery');
+            const [orderCompleted, setOrderCompleted] = useState(false);
+            const [receiptData, setReceiptData] = useState(null);
+
+            const deliveryCost = 10000;
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const total = subtotal + (orderMethod === 'delivery' ? deliveryCost : 0);
+
+            const handleCheckoutSubmit = (e) => {
+                e.preventDefault();
+                if (cart.length === 0) return;
+
+                const name = e.target.elements['checkout-name'].value;
+                const phone = e.target.elements['checkout-phone'].value;
+                const address = orderMethod === 'delivery' ? e.target.elements['checkout-address'].value : 'Restorandan olib ketish';
+
+                const receipt = {
+                    id: Date.now().toString().slice(-6),
+                    name,
+                    phone,
+                    address,
+                    items: [...cart],
+                    method: orderMethod,
+                    subtotal,
+                    delivery: orderMethod === 'delivery' ? deliveryCost : 0,
+                    total,
+                    date: new Date().toLocaleString('uz-UZ')
+                };
+
+                setReceiptData(receipt);
+                setOrderCompleted(true);
+                updateCart([]); // Clear cart
+            };
+
+            if (orderCompleted && receiptData) {
+                return (
+                    <div className="max-w-xl mx-auto px-6 py-20">
+                        <div className="bg-slate-900/40 border border-amber-500 rounded-3xl p-8 shadow-glow text-center glass-blur">
+                            <span className="text-6xl block mb-4">🎉</span>
+                            <h2 className="font-serif text-3xl font-bold mb-2">Buyurtmangiz Qabul Qilindi!</h2>
+                            <p className="text-slate-400 text-sm mb-6">Tez orada operatorimiz siz bilan telefon orqali bog'lanadi.</p>
+                            
+                            <div className="bg-black/50 border border-dashed border-yellow-600/30 rounded-2xl p-6 text-left font-mono text-xs leading-relaxed text-slate-300 mb-8">
+                                <div className="text-center border-b border-dashed border-slate-700 pb-4 mb-4">
+                                    <h4 className="font-serif text-base font-bold text-amber-500 mb-1">"UCHRASHUV" RESTORANI</h4>
+                                    <p>Guliston sh., Sirdaryo</p>
+                                    <p>Tel: +998 90 123 45 67</p>
+                                </div>
+                                <div className="border-b border-dashed border-slate-700 pb-3 mb-3 flex flex-col gap-1">
+                                    <p><b>Buyurtma kodi:</b> #{receiptData.id}</p>
+                                    <p><b>Mijoz:</b> {receiptData.name}</p>
+                                    <p><b>Tel:</b> {receiptData.phone}</p>
+                                    <p><b>Usul:</b> {receiptData.method === 'delivery' ? 'Yetkazib berish' : 'Olib ketish'}</p>
+                                    <p><b>Manzil:</b> {receiptData.address}</p>
+                                    <p><b>Sana:</b> {receiptData.date}</p>
+                                </div>
+                                <div className="border-b border-dashed border-slate-700 pb-3 mb-3 flex flex-col gap-2">
+                                    {receiptData.items.map((item, i) => (
+                                        <div key={i} className="flex justify-between">
+                                            <span>{item.name} x {item.quantity}</span>
+                                            <span>{formatPrice(item.price * item.quantity)} UZS</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                {receiptData.delivery > 0 && (
+                                    <div className="flex justify-between mb-2">
+                                        <span>Yetkazib berish:</span>
+                                        <span>{formatPrice(receiptData.delivery)} UZS</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between font-bold text-sm text-yellow-500">
+                                    <span>JAMI HISOBLANDI:</span>
+                                    <span>{formatPrice(receiptData.total)} UZS</span>
+                                </div>
+                            </div>
+
+                            <button onClick={() => setOrderCompleted(false)} className="px-8 py-3 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-full shadow-glow">Yana buyurtma berish</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="max-w-7xl mx-auto px-6 py-16">
+                    <h1 className="font-serif text-4xl font-bold text-center mb-12">Sizning Savatingiz</h1>
+
+                    {cart.length === 0 ? (
+                        <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-12 text-center max-w-lg mx-auto glass-blur">
+                            <span className="text-6xl block mb-4">🛒</span>
+                            <h2 className="font-serif text-xl font-bold mb-2">Savatingiz hozircha bo'sh</h2>
+                            <p className="text-slate-400 text-sm mb-6">Taom tanlash uchun menyu sahifamizga o'ting.</p>
+                            <button onClick={() => window.location.reload()} className="px-8 py-3 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-full shadow-glow">Menyuga qaytish</button>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
+                            {/* Items List */}
+                            <div className="lg:col-span-2 flex flex-col gap-4">
+                                {cart.map(item => (
+                                    <div key={item.id} className="bg-slate-900/40 border border-yellow-600/10 rounded-2xl p-4 flex items-center justify-between gap-4 glass-blur">
+                                        <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-950 flex-shrink-0">
+                                            <img src={item.img} className="w-full h-full object-cover" alt={item.name} />
+                                        </div>
+                                        <div className="flex-grow min-w-0">
+                                            <h4 className="font-semibold text-sm leading-tight truncate">{item.name}</h4>
+                                            <p className="text-xs text-slate-400 mt-1">{formatPrice(item.price)} UZS</p>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <button onClick={() => changeQty(item.id, -1)} className="w-8 h-8 rounded-full border border-yellow-600/20 flex items-center justify-center hover:border-amber-500 transition-all font-bold">&minus;</button>
+                                            <span className="font-semibold text-sm w-4 text-center">{item.quantity}</span>
+                                            <button onClick={() => changeQty(item.id, 1)} className="w-8 h-8 rounded-full border border-yellow-600/20 flex items-center justify-center hover:border-amber-500 transition-all font-bold">+</button>
+                                        </div>
+                                        <span className="font-bold text-amber-500 text-sm whitespace-nowrap">{formatPrice(item.price * item.quantity)} UZS</span>
+                                        <button onClick={() => removeFromCart(item.id)} className="text-slate-500 hover:text-red-500 text-xl font-bold">&times;</button>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Summary Form */}
+                            <div className="bg-slate-900/40 border border-yellow-600/10 rounded-3xl p-6 shadow-soft glass-blur">
+                                <h3 className="font-serif text-xl font-bold mb-4 pb-2 border-b border-slate-800">Buyurtma to'lovi</h3>
+                                <div className="flex flex-col gap-2.5 text-sm mb-6">
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-400">Taomlar jami:</span>
+                                        <span className="font-medium">{formatPrice(subtotal)} UZS</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-400">Yetkazib berish:</span>
+                                        <span className="font-medium">{orderMethod === 'delivery' ? `${formatPrice(deliveryCost)} UZS` : 'Bepul'}</span>
+                                    </div>
+                                    <div className="flex justify-between text-base font-bold text-amber-500 border-t border-slate-800 pt-3 mt-1">
+                                        <span>Jami to'lov:</span>
+                                        <span>{formatPrice(total)} UZS</span>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col gap-4">
+                                    <div className="flex flex-col gap-1.5">
+                                        <label className="text-xs font-semibold text-slate-400">Olish usuli</label>
+                                        <div className="grid grid-cols-2 gap-3 mt-1">
+                                            <button 
+                                                type="button"
+                                                onClick={() => setOrderMethod('delivery')}
+                                                className={`py-2 rounded-xl text-xs font-bold border transition-all ${orderMethod === 'delivery' ? 'bg-amber-500 text-black border-amber-500' : 'bg-slate-900 border-yellow-600/20 text-slate-350'}`}
+                                            >
+                                                Yetkazib berish
+                                            </button>
+                                            <button 
+                                                type="button"
+                                                onClick={() => setOrderMethod('pickup')}
+                                                className={`py-2 rounded-xl text-xs font-bold border transition-all ${orderMethod === 'pickup' ? 'bg-amber-500 text-black border-amber-500' : 'bg-slate-900 border-yellow-600/20 text-slate-350'}`}
+                                            >
+                                                Olib ketish
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <form onSubmit={handleCheckoutSubmit} className="flex flex-col gap-3 mt-2">
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-xs font-medium">Ismingiz</label>
+                                            <input type="text" name="checkout-name" className="py-2 px-3 rounded-lg bg-slate-950/70 border border-yellow-600/20 text-sm focus:border-amber-500 outline-none" placeholder="Ismingiz" required />
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <label className="text-xs font-medium">Telefon raqamingiz</label>
+                                            <input type="tel" name="checkout-phone" className="py-2 px-3 rounded-lg bg-slate-950/70 border border-yellow-600/20 text-sm focus:border-amber-500 outline-none" placeholder="+998" required />
+                                        </div>
+                                        {orderMethod === 'delivery' && (
+                                            <div className="flex flex-col gap-1">
+                                                <label className="text-xs font-medium">Yetkazib berish manzili</label>
+                                                <input type="text" name="checkout-address" className="py-2 px-3 rounded-lg bg-slate-950/70 border border-yellow-600/20 text-sm focus:border-amber-500 outline-none" placeholder="Uy, ko'cha, xonadon" required />
+                                            </div>
+                                        )}
+                                        <button type="submit" className="py-3 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold rounded-xl text-sm shadow-glow mt-4 hover:opacity-90">Buyurtmani Tasdiqlash</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // 8. RENDER APP TO ROOT NODE
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
